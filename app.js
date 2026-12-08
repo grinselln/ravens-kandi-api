@@ -1,4 +1,11 @@
 require("dotenv").config();
+
+console.log(new Date().toISOString(), "app started, pid", process.pid);
+
+process.on("uncaughtExceptionMonitor", (err) => {
+  console.error(new Date().toISOString(), "uncaught", err);
+});
+
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
@@ -28,6 +35,7 @@ app.use(cors({
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: "7d" }));
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
@@ -50,7 +58,6 @@ const categoryRoutes = require("./routes/categories");
 const subcategoryRoutes = require("./routes/subcategories");
 const contactRoutes = require("./routes/contact");
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/auth", authRoutes);
 app.use("/photos", photoRoutes);
 app.use("/types", typeRoutes);
@@ -71,6 +78,9 @@ const startServer = async () => {
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
   })
-}
+};
 
-startServer(); 
+startServer().catch((err) => {
+  console.error("Startup failed:", err);
+  process.exit(1);
+});
