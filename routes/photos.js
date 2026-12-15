@@ -473,7 +473,7 @@ router.patch("/:id/quantities", requireAdmin, async (req, res) => {
   const t = await sequelize.transaction();
 
   try {
-    const { current_count, created_count, given_count, hidden_count, marked_count, taken_count, discard_count, needed_count, minimum_count, is_needed_priority, is_retired } = req.body;
+    const { current_count, created_count, given_count, hidden_count, marked_count, taken_count, discard_count, needed_count, keep_needed_min, minimum_count, is_needed_priority, is_retired } = req.body;
 
     const [existing] = await sequelize.query(
       "SELECT * FROM photos WHERE id = ? LIMIT 1",
@@ -486,9 +486,14 @@ router.patch("/:id/quantities", requireAdmin, async (req, res) => {
     }
 
     let tmpNeeded = needed_count ?? existing.needed_count;
+    let tmpMinimum = minimum_count ?? existing.minimum_count;
+    const areTotalsSynced = current_count + tmpNeeded <= tmpMinimum; 
 
-    if (minimum_count > current_count && needed_count !== null) {
-      tmpNeeded = minimum_count - current_count
+    //calculate off of synced quantity updates (inventory, todo)
+    //calculate off of minimum updates
+    //do not calculate off manual need updates
+    if (current_count >= 0 && keep_needed_min !== 1 && (areTotalsSynced || minimum_count)) { 
+      tmpNeeded = tmpMinimum > current_count ? tmpMinimum - current_count : 0;
     }
 
     await sequelize.query(
