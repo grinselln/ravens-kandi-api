@@ -492,7 +492,7 @@ router.patch("/:id/quantities", requireAdmin, async (req, res) => {
     //calculate off of synced quantity updates (inventory, todo)
     //calculate off of minimum updates
     //do not calculate off manual need updates
-    if (current_count >= 0 && keep_needed_min !== 1 && (areTotalsSynced || minimum_count)) { 
+    if (current_count >= 0 && keep_needed_min !== 1 && (areTotalsSynced || minimum_count !== undefined)) { 
       tmpNeeded = tmpMinimum > current_count ? tmpMinimum - current_count : 0;
     }
 
